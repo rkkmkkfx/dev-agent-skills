@@ -62,6 +62,10 @@ with tempfile.TemporaryDirectory(prefix='dev-learn hook ') as tmp:
     run('git', 'init', '-q')
     run('git', '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
         '-c', 'commit.gpgsign=false', 'commit', '--allow-empty', '-qm', 'feat: initial')
+    stop_hook()  # Git repo that never opted in: the hook must leave no trace.
+    assert not (repo / '.agent').exists(), 'Stop hook wrote to a repo without .agent/config.yml'
+    (repo / '.agent').mkdir()
+    (repo / '.agent/config.yml').write_text('')
     stop_hook()
     observations = repo / '.agent/observations.jsonl'
     first = observations.read_text()

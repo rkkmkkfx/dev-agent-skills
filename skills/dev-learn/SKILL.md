@@ -111,7 +111,7 @@ If `memory_sources` is empty or no matching store is present, do neither — the
 
 ## Mechanical capture — `scripts/capture.sh`
 
-Agent-driven capture (the Learn step) is judgment-rich but skippable. `scripts/capture.sh` is the deterministic backstop: run at session `Stop` (or manually), it appends one raw observation per run to `.agent/observations.jsonl` — branch, `branch_kind`, commit count, `commit_convention` (conventional vs plain), merge count, changed top-level dirs. It stores **only derived signals** (no commit messages/diffs) so no secrets leak, and is idempotent via `.agent/.last-capture`.
+Agent-driven capture (the Learn step) is judgment-rich but skippable. `scripts/capture.sh` is the deterministic backstop: run at session `Stop` (or manually), it appends one raw observation per run to `.agent/observations.jsonl` — branch, `branch_kind`, commit count, `commit_convention` (conventional vs plain), merge count, changed top-level dirs. It stores **only derived signals** (no commit messages/diffs) so no secrets leak, and is idempotent via `.agent/.last-capture`. It is opt-in per repository: without `.agent/config.yml` (in the worktree or the main checkout) it exits without creating anything; pass `--force` for a manual capture in an unconfigured repo.
 
 When you `/dev-learn`, fold `observations.jsonl` into the distill: e.g. many rows with `commit_convention: conventional` → promote `commit_convention`; a dominant `changed_dirs` value with a repeated command → a subproject rule. `observations.jsonl` + `.last-capture` are machine-local scratch — gitignore them; the curated `memory.md` and `config.yml` are what get committed.
 

@@ -151,7 +151,22 @@ touch "$HOOK_REPO/README.md"
 git -C "$HOOK_REPO" add README.md
 git -C "$HOOK_REPO" commit -qm initial
 (cd "$HOOK_REPO" && bash "$OBSERVATION_CAPTURE")
+[ ! -e "$HOOK_REPO/.agent" ] || fail 'observation capture wrote to a repo without .agent/config.yml'
+(cd "$HOOK_REPO" && bash "$OBSERVATION_CAPTURE" --force)
 [ -s "$HOOK_REPO/.agent/observations.jsonl" ] || fail 'observation capture did not append an event'
 [ -f "$HOOK_REPO/.agent/state.md" ] || fail 'observation capture did not invoke state capture'
+
+# Opt-in via the main checkout: a linked worktree without its own config still captures.
+WT_MAIN="$(mktemp -d "${TMPDIR:-/tmp}/dev-learn-wt-test.XXXXXX")"
+WT_MAIN="$(cd "$WT_MAIN" && pwd -P)"
+trap 'rm -rf "$TMP_REPO" "$HOOK_REPO" "$WT_MAIN"' EXIT
+git -C "$WT_MAIN" init -q
+git -C "$WT_MAIN" config user.email test@example.invalid
+git -C "$WT_MAIN" config user.name "Dev Learn Test"
+git -C "$WT_MAIN" commit -q --allow-empty -m initial
+mkdir "$WT_MAIN/.agent" && : > "$WT_MAIN/.agent/config.yml"
+git -C "$WT_MAIN" worktree add -q "$WT_MAIN/.worktrees/t1" -b t1
+(cd "$WT_MAIN/.worktrees/t1" && bash "$OBSERVATION_CAPTURE")
+[ -s "$WT_MAIN/.worktrees/t1/.agent/observations.jsonl" ] || fail 'capture ignored config in the main checkout'
 
 printf 'dev-learn memory primitives and state capture: PASS\n'

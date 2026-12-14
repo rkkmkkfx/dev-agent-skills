@@ -9,8 +9,8 @@
       "name": "dev-agent-skills",
       "source": "./",
       "description": "Intent capture (intent.md chain), routine developer task orchestration (worktree-isolated Scout/Roast/Spec/Plan/Build/Verify-UAT/Review/Teardown), tracker-agnostic plan sync, repo config init, health doctor, self-learning capture, and multi-lane week planning.",
-      "version": "1.5.0"
+      "version": "1.5.1"
     }
   ],
-  "version": "1.5.0"
+  "version": "1.5.1"
 }

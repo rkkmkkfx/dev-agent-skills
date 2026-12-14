@@ -181,7 +181,7 @@ npx skills add rkkmkkfx/dev-agent-skills --skill dev-learn -g --agent '*' -y
 
 Codex skills-only: the same command under `UserPromptSubmit` in `~/.codex/hooks.json` (or the project `.codex/hooks.json`), pointing at `~/.codex/skills/dev-task/scripts/on-prompt-submit.sh`.
 
-**Never-skip capture (mechanical).** `dev-learn` ships `scripts/capture.sh` — a deterministic backstop that scrapes git signals (branch kind, commit convention, changed dirs, merge counts) into `.agent/observations.jsonl` for `/dev-learn` to fold in. It stores only *derived* signals (no commit messages/diffs), so no secrets leak. Plugin installs wire it automatically to the native `Stop` event in Claude Code and hook-capable Codex hosts. Keep that hook enabled in the host. Avoid also registering a manual capture hook or `notify` callback for the same installation. For a skills-only Claude Code install, wire it manually:
+**Never-skip capture (mechanical).** `dev-learn` ships `scripts/capture.sh` — a deterministic backstop that scrapes git signals (branch kind, commit convention, changed dirs, merge counts) into `.agent/observations.jsonl` for `/dev-learn` to fold in. It stores only *derived* signals (no commit messages/diffs), so no secrets leak. It is opt-in per repository: it runs only where `.agent/config.yml` exists (create it with `/dev-init`) and leaves every other repo untouched; `capture.sh --force` captures anyway. Plugin installs wire it automatically to the native `Stop` event in Claude Code and hook-capable Codex hosts. Keep that hook enabled in the host. Avoid also registering a manual capture hook or `notify` callback for the same installation. For a skills-only Claude Code install, wire it manually:
 
 ```json
 {
@@ -211,7 +211,7 @@ This repo is also a Claude Code plugin marketplace (`.claude-plugin/marketplace.
 /plugin install dev-agent-skills@dev-agent-skills
 ```
 
-This installs all seven skills as one plugin, ships the same `SKILL.md` files as the `npx skills` path above, and updates via `/plugin marketplace update dev-agent-skills`.
+This installs all eight skills as one plugin, ships the same `SKILL.md` files as the `npx skills` path above, and updates via `/plugin marketplace update dev-agent-skills`.
 
 ## Install globally for all supported agents
 

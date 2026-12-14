@@ -7,6 +7,10 @@
 # conventional-vs-plain flag, merge count, and changed top-level dirs. It does
 # NOT store commit messages, diffs, or any file contents, so no secrets leak.
 #
+# Opt-in: captures only where .agent/config.yml exists (the repo ran /dev-init),
+# in this worktree or in the main checkout. Any other repo is left untouched —
+# not even .agent/ is created. Pass --force to capture anyway (manual runs).
+#
 # Never crashes the session: on any error it exits 0 without advancing state, so
 # the next run retries. State: a per-branch marker .agent/.last-capture-<branch>
 # holds that branch's last-captured HEAD. Both .agent/observations.jsonl and the
@@ -17,6 +21,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
 cd "$ROOT" || exit 0
 AGENT="$ROOT/.agent"; OBS="$AGENT/observations.jsonl"
+
+if [ "${1:-}" != "--force" ] && [ ! -f "$AGENT/config.yml" ]; then
+  # Linked worktree whose config lives only in the main checkout still counts.
+  COMMON="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || exit 0
+  [ -f "$(dirname "$COMMON")/.agent/config.yml" ] || exit 0
+fi
 mkdir -p "$AGENT" || exit 0
 
 HEAD="$(git rev-parse HEAD 2>/dev/null)" || exit 0
