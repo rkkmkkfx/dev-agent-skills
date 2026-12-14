@@ -1,0 +1,29 @@
+name: dev-spine tests
+on:
+  pull_request:
+    paths:
+      - 'skills/dev-spine/**'
+      - 'skills/dev-init/**'
+      - 'tests/dev-spine-init.sh'
+      - '.github/workflows/dev-spine-tests.yml'
+  push:
+    branches:
+      - 'agent/dev-spine/**'
+    paths:
+      - 'skills/dev-spine/**'
+      - '.github/workflows/dev-spine-tests.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        node-version: [18, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: node --test skills/dev-spine/tests/*.test.mjs
+      - run: bash tests/dev-spine-init.sh

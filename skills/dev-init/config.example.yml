@@ -1,0 +1,77 @@
+# dev-agent-skills — example configuration.
+#
+# Copy to <your-repo>/.agent/config.yml, or generate with the /dev-init skill.
+# Validate: bash <dev-init-skill>/scripts/init.sh --validate
+# Schema:   config.schema.json (JSON Schema draft-07) — editors can use it for autocomplete.
+#
+# Both skills read this file. Every key is optional — omit a skill's block to
+# use its built-in defaults. Values here are illustrative.
+version: 1
+
+dev-plan-sync:
+  tracker: jira                 # jira | github | linear
+  site: your-org.atlassian.net  # Jira site · GitHub host · Linear workspace URL
+  cloud_id: 00000000-0000-0000-0000-000000000000   # Jira: getAccessibleAtlassianResources
+  # owner: acme                 # GitHub (when routing[].project is not owner/repo)
+  # repo: platform
+  # workspace: acme             # Linear
+  # team: ENG
+  link_pattern: https://your-org.atlassian.net/browse/<KEY>
+  assignee:
+    name: Jane Doe
+    account_id: 5xxxxxxxxxxxxxxxxxxxxxxx
+  transitions:                  # STATUS NAMES — resolved to workflow ids live per issue.
+    todo: "To Do"               # (a number instead of a name is used as a literal id override)
+    in_progress: "In Progress"
+    done: "Done"
+  dedup_window_days: 7          # skip creating a parent with the same title created within N days
+  create_epics: false           # keep false: parent + children only
+  agenda_dir: docs/agenda       # where the agenda cache lives (legacy: docs/jira)
+  routing:                      # first matching glob wins; project null / SKIP → skip
+    - { path: "projects/websites/**", project: WEB }
+    - { path: "projects/platform/**", project: INFRA, epic: INFRA-1 }
+    - { path: "legacy/**", project: SKIP }
+
+dev-task:
+  protected_branches: [main, master, staging, production, prod, release]
+  memory_file: .agent/memory.md
+  review_rounds: 3              # max Santa-loop PR review rounds
+  ask_before_merge: true
+  spec_gate: risk               # confirm the acceptance contract with the user for non-low-risk tasks (risk | always | never)
+  plan_review: never            # independent plan review before Build (never | risk = high-risk cards | always). Not "off": bare YAML "off" parses as false
+  reviewer_cmd: "codex exec -"  # optional external AI CLI reviewer — receives the plan pack on stdin, prints CONVERGED | REVISE
+  use_tracker: true             # false for pet/personal projects → skips the tracker handoff
+  branch_pattern: "agent/{subproject}/{type}-{slug}"   # tokens: {type} {subproject} {slug} {ticket}(if tracker)
+  commit_convention: conventional        # conventional | plain
+  pr_template: .github/pull_request_template.md   # optional path
+  attribution: true             # include the tool/co-author trailer in commits
+  subprojects:                  # OPTIONAL — omit for a single-package project (the skill infers)
+    web: projects/websites/site                    # short form: just a path
+    api:                                           # long form: per-subproject commands
+      path: projects/services/api
+      test: "npm test -w api"
+      lint: "npm run lint -w api"
+      build: "npm run build -w api"
+      typecheck: "npm run typecheck -w api"
+      dev: "npm run dev -w api"
+
+dev-spine:
+  enabled: true
+  mode: auto                  # auto | always | manual
+  min_complexity: medium      # low | medium | high (when auto)
+  persistence: worktree
+
+dev-learn:
+  state_file: .agent/state.md
+  corrections_file: .agent/corrections.jsonl
+  sync_file: .agent/memory-sync.jsonl
+  startup_rule_limit: 20
+  memory_sources: []            # opt-in bridge: mempalace | claude-mem | native | codex | supermemory | mem0. [] = pure in-repo.
+  push: true                    # mirror confirmed rules UP to the store (low risk)
+  pull: guarded                 # off | guarded — guarded = repo-scoped, secret-filtered, confirm-gated
+
+# Minimal pet-project config (no tracker, single package): just
+#   dev-task:
+#     use_tracker: false
+# …or no config file at all — defaults apply and the tracker handoff self-skips.
+# Legacy headers `jira-plan-sync:` and `use_jira` remain readable.

@@ -1,0 +1,5 @@
+.DS_Store
+# Agent workflow scratch (machine-local; the curated variants of these live in
+# consumer repos, never here in the skills source)
+.agent/
+.superpowers/

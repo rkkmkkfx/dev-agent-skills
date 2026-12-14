@@ -1,0 +1,13 @@
+{
+  "name": "dev-agent-skills",
+  "description": "Reusable skills for Claude Code, Codex, Cursor, and other coding agents: intent capture, routine developer task orchestration, tracker-agnostic plan sync, repo config init, health doctor, self-learning capture, and multi-lane week planning.",
+  "version": "1.5.0",
+  "author": {
+    "name": "rkkmkkfx"
+  },
+  "skills": [
+    "./skills/"
+  ],
+  "hooks": "./hooks/codex.json",
+  "license": "MIT"
+}

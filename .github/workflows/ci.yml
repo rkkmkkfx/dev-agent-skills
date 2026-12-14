@@ -1,0 +1,65 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Claude plugin validation
+        run: npx --yes --package @anthropic-ai/claude-code@2.1.336 claude plugin validate .
+
+      - name: shellcheck
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y shellcheck
+          # SC1091: don't follow sourced paths (scripts are standalone).
+          # --severity=warning: fail on warnings/errors, not style/info (e.g. SC2015 A&&B||C).
+          find . -name '*.sh' -print0 | xargs -0 -r shellcheck --severity=warning -e SC1091
+
+      - name: bash syntax
+        run: find . -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
+
+      - name: plugin hook and memory regressions
+        run: |
+          python3 tests/plugin-hooks.py
+          node --test skills/dev-task/tests/progress.test.mjs
+          bash skills/dev-task/tests/on-prompt-submit.sh
+          bash skills/dev-task/tests/resolve-task-type.sh
+          bash tests/dev-learn-memory.sh
+          bash tests/prose-contract.sh
+          bash tests/cursor-skill-discovery.sh
+
+      - name: init combined-skills regression
+        run: bash tests/init-combined-skills.sh
+
+      - name: week-scan + doctor regressions
+        run: bash tests/week-scan-and-doctor.sh
+
+      - name: validate config.example against schema
+        run: |
+          pip install --quiet pyyaml jsonschema
+          python3 scripts/validate-examples.py
+
+      - name: markdown relative-link sanity
+        # templates/ are scaffolds — their relative links resolve in the destination
+        # repo after copy, not here — so they are excluded.
+        run: |
+          rc=0
+          while IFS= read -r md; do
+            dir="$(dirname "$md")"
+            while read -r rel; do
+              [ -z "$rel" ] && continue
+              tgt="$dir/${rel%%#*}"
+              if [ ! -e "$tgt" ]; then echo "broken link in $md -> $rel"; rc=1; fi
+            done < <(grep -oE '\]\(\.[^)]+\)' "$md" | sed -E 's/^\]\(//; s/\)$//')
+          done < <(git ls-files 'skills/**/*.md' ':!skills/**/templates/**')
+          exit $rc

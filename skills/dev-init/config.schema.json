@@ -1,0 +1,339 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/rkkmkkfx/dev-agent-skills/config.schema.json",
+  "title": "dev-agent-skills .agent/config.yml",
+  "type": "object",
+  "required": [
+    "version"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "integer",
+      "enum": [
+        1
+      ]
+    },
+    "dev-plan-sync": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tracker": {
+          "type": "string",
+          "enum": [
+            "jira",
+            "github",
+            "linear"
+          ],
+          "default": "jira"
+        },
+        "site": {
+          "type": "string"
+        },
+        "cloud_id": {
+          "type": "string",
+          "description": "Jira cloudId; unused for github/linear."
+        },
+        "owner": {
+          "type": "string",
+          "description": "GitHub owner when routing[].project is not owner/repo."
+        },
+        "repo": {
+          "type": "string",
+          "description": "GitHub repo when routing[].project is not owner/repo."
+        },
+        "workspace": {
+          "type": "string",
+          "description": "Linear workspace slug."
+        },
+        "team": {
+          "type": "string",
+          "description": "Linear team key when routing[].project is unset."
+        },
+        "link_pattern": {
+          "type": "string"
+        },
+        "assignee": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "account_id": {
+              "type": "string",
+              "description": "Tracker user id (Jira accountId, GitHub node id, Linear user id)."
+            }
+          }
+        },
+        "transitions": {
+          "description": "Status names (resolved to workflow ids live) or numeric id overrides.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "todo": {
+              "type": [
+                "string",
+                "integer"
+              ]
+            },
+            "in_progress": {
+              "type": [
+                "string",
+                "integer"
+              ]
+            },
+            "done": {
+              "type": [
+                "string",
+                "integer"
+              ]
+            }
+          }
+        },
+        "dedup_window_days": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 7
+        },
+        "create_epics": {
+          "type": "boolean",
+          "default": false
+        },
+        "agenda_dir": {
+          "type": "string",
+          "default": "docs/agenda"
+        },
+        "routing": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "project": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "epic": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "jira-plan-sync": {
+      "$ref": "#/properties/dev-plan-sync"
+    },
+    "routine-developer-task": {
+      "$ref": "#/properties/dev-task"
+    },
+    "dev-task": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protected_branches": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "memory_file": {
+          "type": "string",
+          "default": ".agent/memory.md"
+        },
+        "review_rounds": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 3
+        },
+        "ask_before_merge": {
+          "type": "boolean",
+          "default": true
+        },
+        "spec_gate": {
+          "description": "Acceptance-contract confirmation before Plan.",
+          "type": "string",
+          "enum": [
+            "risk",
+            "always",
+            "never"
+          ],
+          "default": "risk"
+        },
+        "plan_review": {
+          "description": "Independent plan review (convergence gate) before Build. 'never' not 'off': YAML 1.1 parses a bare 'off' as boolean false.",
+          "type": "string",
+          "enum": [
+            "never",
+            "risk",
+            "always"
+          ],
+          "default": "never"
+        },
+        "reviewer_cmd": {
+          "description": "External AI CLI reviewer; receives the plan pack on stdin, prints CONVERGED or REVISE.",
+          "type": "string"
+        },
+        "use_tracker": {
+          "type": "boolean"
+        },
+        "use_jira": {
+          "type": "boolean",
+          "description": "Legacy alias of use_tracker."
+        },
+        "branch_pattern": {
+          "type": "string",
+          "default": "agent/{subproject}/{type}-{slug}"
+        },
+        "commit_convention": {
+          "type": "string",
+          "enum": [
+            "conventional",
+            "plain"
+          ],
+          "default": "conventional"
+        },
+        "pr_template": {
+          "type": "string"
+        },
+        "attribution": {
+          "type": "boolean",
+          "default": true
+        },
+        "subprojects": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string",
+                "description": "path"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "test": {
+                    "type": "string"
+                  },
+                  "lint": {
+                    "type": "string"
+                  },
+                  "build": {
+                    "type": "string"
+                  },
+                  "typecheck": {
+                    "type": "string"
+                  },
+                  "dev": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "dev-learn": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state_file": {
+          "type": "string",
+          "default": ".agent/state.md"
+        },
+        "corrections_file": {
+          "type": "string",
+          "default": ".agent/corrections.jsonl"
+        },
+        "sync_file": {
+          "type": "string",
+          "default": ".agent/memory-sync.jsonl"
+        },
+        "startup_rule_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        },
+        "memory_sources": {
+          "description": "Opt-in external memory bridge. [] = off (pure in-repo).",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "mempalace",
+              "claude-mem",
+              "native",
+              "codex",
+              "supermemory",
+              "mem0"
+            ]
+          }
+        },
+        "push": {
+          "type": "boolean",
+          "default": true
+        },
+        "pull": {
+          "type": "string",
+          "enum": [
+            "off",
+            "guarded"
+          ],
+          "default": "guarded"
+        }
+      }
+    },
+    "dev-spine": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "always",
+            "manual"
+          ],
+          "default": "auto"
+        },
+        "min_complexity": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "default": "medium"
+        },
+        "persistence": {
+          "type": "string",
+          "enum": [
+            "worktree"
+          ],
+          "default": "worktree"
+        }
+      }
+    }
+  }
+}
